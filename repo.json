@@ -1,0 +1,9 @@
+{
+  "name": "Nimegami Collection",
+  "packageName": "com.nimegami.repo",
+  "description": "SkyStream source for nimegami.id.",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/cheepmenow/sky-nimegami-5476efd677/main/dist/plugins.json"
+  ]
+}

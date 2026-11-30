@@ -1,0 +1,12 @@
+{
+  "name": "nimegami",
+  "version": "1.0.0",
+  "description": "SkyStream source for nimegami.id.",
+  "private": true,
+  "scripts": {
+    "deploy": "skystream deploy -u https://raw.githubusercontent.com/cheepmenow/sky-nimegami-5476efd677/main/"
+  },
+  "devDependencies": {
+    "skystream-extractors": "latest"
+  }
+}
