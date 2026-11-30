@@ -1,0 +1,17 @@
+{
+  "packageName": "com.nimegami.provider",
+  "name": "Nimegami",
+  "version": 1,
+  "baseUrl": "https://nimegami.id",
+  "description": "Nonton anime subtitle Indonesia dari nimegami.id.",
+  "authors": [
+    "cheepmenow"
+  ],
+  "languages": [
+    "id",
+    "en"
+  ],
+  "categories": [
+    "Anime"
+  ]
+}
