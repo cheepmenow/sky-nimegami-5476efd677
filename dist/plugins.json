@@ -1,0 +1,20 @@
+[
+  {
+    "packageName": "com.nimegami.provider",
+    "name": "Nimegami",
+    "version": 1,
+    "baseUrl": "https://nimegami.id",
+    "description": "Nonton anime subtitle Indonesia dari nimegami.id.",
+    "authors": [
+      "cheepmenow"
+    ],
+    "languages": [
+      "id",
+      "en"
+    ],
+    "categories": [
+      "Anime"
+    ],
+    "url": "https://raw.githubusercontent.com/cheepmenow/sky-nimegami-5476efd677/main/com.nimegami.provider.sky"
+  }
+]
