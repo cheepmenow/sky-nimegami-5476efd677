@@ -187,14 +187,16 @@
         return out;
     }
 
-    /** Flat media-link objects embedded in the detail page RSC payload. */
+    /** Flat media-link objects embedded in the detail page RSC payload.
+     *  Ids may be 20-hex strings OR UUIDs, and movies use kind "movie"
+     *  with playUrl paths like /streaming/movie_1/... . */
     function parseLinks(html) {
         var text = rscText(html), out = [];
-        var re = /\{"id":"[0-9a-f]{10,}"[^{}]*\}/g, m;
+        var re = /\{"id":"[^"]+"[^{}]*\}/g, m;
         while ((m = re.exec(text)) !== null) {
             try {
                 var o = JSON.parse(m[0]);
-                if (o && o.kind === 'episode' && o.playUrl) out.push(o);
+                if (o && o.playUrl && (o.kind === 'episode' || o.kind === 'movie')) out.push(o);
             } catch (e) { /* skip */ }
         }
         return out;
@@ -211,10 +213,11 @@
         try {
             var detailUrl = abs(String(url || '').split('#')[0].split('?')[0]);
             var html = await getText(detailUrl);
-            linkCache[detailUrl] = parseLinks(html);
+            var links = parseLinks(html);
+            linkCache[detailUrl] = links;
 
             var episodes = [], seen = {};
-            var re = /<a\s+href="#episode_(\d+)"[^>]*>/g, m;
+            var re = /<a\s+href="#episode_(?:movie_)?(\d+)"[^>]*>/g, m;
             while ((m = re.exec(html)) !== null) {
                 var n = parseInt(m[1], 10);
                 if (!n || seen[n]) continue;
@@ -224,6 +227,19 @@
                     url: detailUrl + '#episode_' + n,
                     season: 1,
                     episode: n,
+                    headers: { 'Referer': BASE + '/' }
+                }));
+            }
+            // Some movie pages have no episode anchor but do have sources.
+            for (var li = 0; li < links.length; li++) {
+                var ln = parseInt(links[li].episode, 10);
+                if (!ln || seen[ln]) continue;
+                seen[ln] = 1;
+                episodes.push(new Episode({
+                    name: 'Episode ' + ln,
+                    url: detailUrl + '#episode_' + ln,
+                    season: 1,
+                    episode: ln,
                     headers: { 'Referer': BASE + '/' }
                 }));
             }
@@ -271,7 +287,7 @@
     async function loadStreams(url, cb) {
         try {
             var raw = String(url || '');
-            var m = /(?:#episode_|[?&]ep(?:isode)?=|\/episode\/)(\d+)/i.exec(raw);
+            var m = /(?:#episode_(?:movie_)?|[?&]ep(?:isode)?=|\/episode\/)(\d+)/i.exec(raw);
             var ep = m ? parseInt(m[1], 10) : 1;
             var detailUrl = abs(raw.split('#')[0].split('?')[0]);
             var links = await linksFor(detailUrl);
@@ -279,7 +295,8 @@
             var chosen = [], seen = {};
             for (var i = 0; i < links.length; i++) {
                 var o = links[i];
-                if (o.kind !== 'episode' || String(o.episode) !== String(ep)) continue;
+                if ((o.kind !== 'episode' && o.kind !== 'movie') ||
+                    String(o.episode) !== String(ep)) continue;
                 if (o.mode !== 'embed' || !/^\//.test(o.playUrl)) continue;
                 var q = o.quality || 'Auto';
                 if (seen[q]) continue;
@@ -303,7 +320,8 @@
             if (!out.length) {
                 for (var k = 0; k < links.length && out.length < 4; k++) {
                     var alt = links[k];
-                    if (alt.kind !== 'episode' || String(alt.episode) !== String(ep)) continue;
+                    if ((alt.kind !== 'episode' && alt.kind !== 'movie') ||
+                        String(alt.episode) !== String(ep)) continue;
                     if (alt.mode !== 'embed' || !/^https?:\/\//i.test(alt.playUrl)) continue;
                     var page = await getText(alt.playUrl, { 'Referer': BASE + '/' });
                     var src = decode(matchOne(page, /<video[^>]+src="([^"]+)"/));
